@@ -1,0 +1,100 @@
+{
+  "generated_at_utc": "2026-12-24T09:48:16.029441+00:00",
+  "dataset": "NSL-KDD",
+  "training_rows": 125973,
+  "test_rows": 22544,
+  "original_input_features": 41,
+  "categorical_columns": [
+    "protocol_type",
+    "service",
+    "flag"
+  ],
+  "continuous_scaled_columns": [
+    "duration",
+    "src_bytes",
+    "dst_bytes",
+    "wrong_fragment",
+    "urgent",
+    "hot",
+    "num_failed_logins",
+    "num_compromised",
+    "su_attempted",
+    "num_root",
+    "num_file_creations",
+    "num_shells",
+    "num_access_files",
+    "num_outbound_cmds",
+    "count",
+    "srv_count",
+    "serror_rate",
+    "srv_serror_rate",
+    "rerror_rate",
+    "srv_rerror_rate",
+    "same_srv_rate",
+    "diff_srv_rate",
+    "srv_diff_host_rate",
+    "dst_host_count",
+    "dst_host_srv_count",
+    "dst_host_same_srv_rate",
+    "dst_host_diff_srv_rate",
+    "dst_host_same_src_port_rate",
+    "dst_host_srv_diff_host_rate",
+    "dst_host_serror_rate",
+    "dst_host_srv_serror_rate",
+    "dst_host_rerror_rate",
+    "dst_host_srv_rerror_rate"
+  ],
+  "binary_passthrough_columns": [
+    "land",
+    "logged_in",
+    "root_shell",
+    "is_host_login",
+    "is_guest_login"
+  ],
+  "excluded_columns": [
+    "attack_name",
+    "difficulty_level",
+    "attack_family",
+    "binary_label"
+  ],
+  "encoded_feature_count": 122,
+  "X_train_shape": [
+    125973,
+    122
+  ],
+  "X_test_shape": [
+    22544,
+    122
+  ],
+  "X_train_nonzero": 1821752,
+  "X_test_nonzero": 328695,
+  "preprocessing_fit_split": "train only",
+  "scaler": "StandardScaler(with_mean=False): training std scaling, without mean centering",
+  "encoder": "OneHotEncoder(handle_unknown='ignore')",
+  "unseen_test_categories": {
+    "protocol_type": {
+      "train_unique_count": 3,
+      "test_unique_count": 3,
+      "unseen_test_categories": [],
+      "unseen_test_rows": 0
+    },
+    "service": {
+      "train_unique_count": 70,
+      "test_unique_count": 64,
+      "unseen_test_categories": [],
+      "unseen_test_rows": 0
+    },
+    "flag": {
+      "train_unique_count": 11,
+      "test_unique_count": 11,
+      "unseen_test_categories": [],
+      "unseen_test_rows": 0
+    }
+  },
+  "unknown_category_behavior": "All zero columns for the corresponding one-hot group",
+  "split_protocol": "Original KDDTrain+ and KDDTest+ splits preserved",
+  "row_order": "Unchanged; X and y correspond positionally",
+  "sklearn_version": "1.10.0",
+  "numpy_version": "2.5.5",
+  "audit_scope": "Explicit schema/label/difficulty audit; no claim that all predictive proxies are absent"
+}

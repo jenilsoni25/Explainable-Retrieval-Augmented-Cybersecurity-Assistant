@@ -1,0 +1,4 @@
+column,train_unique_count,test_unique_count,unseen_test_categories,unseen_test_rows
+protocol_type,3,3,,0
+service,70,64,,0
+flag,11,11,,0
