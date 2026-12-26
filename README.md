@@ -2,7 +2,7 @@
 
 **Brainy Beam Internship Project | Data Science & Machine Learning**
 
-[![Project status](https://img.shields.io/badge/Project-Week%2001%20%26%2002%20Completed-2ea44f)](https://github.com/jenilsoni25/BrainyBeam_tasks)
+[![Project status](https://img.shields.io/badge/Project-Week%2001%20%26%2002%20Completed-2ea44f)](https://github.com/jenilsoni25/Explainable-Retrieval-Augmented-Cybersecurity-Assistant)
 [![Dataset](https://img.shields.io/badge/Dataset-NSL--KDD-blue)](https://www.unb.ca/cic/datasets/nsl.html)
 [![Python](https://img.shields.io/badge/Language-Python-3776AB)](https://www.python.org/)
 
@@ -202,7 +202,7 @@ Outputs: data/week02/, reports/week02/, artifacts/week02/
 ## Repository structure
 
 ```text
-BrainyBeam_tasks/
+Explainable-Retrieval-Augmented-Cybersecurity-Assistant/
 ├── artifacts/
 │   └── week02/
 │       └── preprocessor.joblib
@@ -262,8 +262,8 @@ Run the commands below from the **repository root**.
 ### 1. Get the code
 
 ```bash
-git clone https://github.com/jenilsoni25/BrainyBeam_tasks.git
-cd BrainyBeam_tasks
+git clone https://github.com/jenilsoni25/Explainable-Retrieval-Augmented-Cybersecurity-Assistant.git
+cd Explainable-Retrieval-Augmented-Cybersecurity-Assistant
 ```
 
 If the repository already exists locally, open that folder instead of cloning again.
