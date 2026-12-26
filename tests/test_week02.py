@@ -62,6 +62,20 @@ class TestWeek02(unittest.TestCase):
         for bad in EXCLUDED:
             self.assertTrue(all(bad not in name for name in names))
 
+
+    def test_incorrect_attack_family_mapping_rejected(self):
+        wrong = self.train.copy()
+
+        # Neptune is a DoS attack, not a Probe attack.
+        wrong.loc[1, 'attack_family'] = 'Probe'
+
+        with self.assertRaisesRegex(
+            ValueError, 'attack_name and attack_family mapping mismatch'
+        ):
+            validate_input(wrong, 'train', enforce_rows=False)
+
+
+
     def test_training_scaler_does_not_refit_on_test(self):
         pp = make_preprocessor()
         pp.fit(input_features(self.train))

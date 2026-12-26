@@ -1,6 +1,6 @@
 # Week 02 setup and submission guide
 
-This folder adds the Week 02 preprocessing pipeline to the EXISTING BrainyBeam_tasks repository. Do not replace Week 01 files.
+This folder adds the Week 02 preprocessing pipeline to the EXISTING Explainable-Retrieval-Augmented-Cybersecurity-Assistant repository. Do not replace Week 01 files.
 
 ## Install / Git Bash (Windows)
 

@@ -6,6 +6,7 @@ import pandas as pd
 from scipy import sparse
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from src.label_mapping import ATTACK_MAP
 
 FEATURES = [
     'duration', 'protocol_type', 'service', 'flag', 'src_bytes', 'dst_bytes',
@@ -54,6 +55,25 @@ def validate_input(frame: pd.DataFrame, split: str, enforce_rows: bool = True) -
         raise ValueError(f'{split}: binary_label contradicts attack_family')
     if not (frame['attack_name'].astype(str).eq('normal') == frame['attack_family'].eq('Normal')).all():
         raise ValueError(f'{split}: normal attack name/family contradiction')
+
+        # Verify attack names against the documented Week 01 taxonomy.
+    expected_families = frame['attack_name'].astype(str).map(ATTACK_MAP)
+
+    if expected_families.isna().any():
+        unknown = sorted(
+            frame.loc[expected_families.isna(), 'attack_name']
+            .astype(str).unique().tolist()
+        )
+        raise ValueError(f'{split}: unknown attack names: {unknown}')
+
+    if not expected_families.eq(frame['attack_family']).all():
+        raise ValueError(
+            f'{split}: attack_name and attack_family mapping mismatch'
+        )
+
+
+
+
     for col in CONTINUOUS + BINARY:
         converted = pd.to_numeric(frame[col], errors='coerce').to_numpy(dtype=np.float64)
         if not np.isfinite(converted).all():
