@@ -33,7 +33,7 @@ The implementation acquires and validates the **NSL-KDD** intrusion-detection be
 | Week 02 encoded model-input columns | **122** | **122** |
 | Supplied split and row order | Preserved | Preserved |
 
-The Week 02 pipeline completed successfully on both Week 01 outputs, and **all five automated unit tests passed**.
+The Week 02 pipeline completed successfully on both Week 01 outputs, and **all six automated unit tests passed**.
 
 ---
 
@@ -195,7 +195,7 @@ Excluded leakage/metadata fields: ['attack_name', 'difficulty_level', 'attack_fa
 Outputs: data/week02/, reports/week02/, artifacts/week02/
 ```
 
-**All five unit tests passed**, verifying schema/label validity, rejection of missing or extra columns, contradictory label rejection, unknown-category handling and aligned columns, and no scaler refit on test data.
+**All six unit tests passed**, verifying schema/label validity, rejection of missing or extra columns, contradictory label and attack-family mapping rejection, unknown-category handling and aligned columns, and no scaler refit on test data.
 
 ---
 
@@ -317,7 +317,7 @@ This reads `data/processed/train_verified.csv` and `data/processed/test_verified
 python -m unittest discover -s tests -p "test_week02.py" -v
 ```
 
-A successful run ends with `Ran 5 tests` and `OK`.
+A successful run ends with `Ran 6 tests` and `OK`.
 
 ### 7. Inspect generated feature matrices
 
@@ -345,7 +345,7 @@ Test: (22544, 122)
 - The encoder and scaler are fitted on **training inputs only**.
 - Attack labels and benchmark difficulty metadata are not present in either feature matrix.
 - NSL-KDD is a benchmark with substantial class imbalance and does not fully represent current production traffic.
-- Training/test feature alignment and five automated tests have been verified. This repository does **not** report model-training or prediction-performance results.
+- Training/test feature alignment and six automated tests have been verified. This repository does **not** report model-training or prediction-performance results.
 
 ## Author
 
