@@ -1,0 +1,29 @@
+{
+  "generated_at_utc": "2026-12-28T14:00:51.868706+00:00",
+  "source_splits": [
+    "data/processed/train_verified.csv",
+    "data/processed/test_verified.csv"
+  ],
+  "train_rows": 125973,
+  "test_rows": 22544,
+  "numeric_features": [
+    "duration",
+    "src_bytes",
+    "dst_bytes",
+    "total_bytes"
+  ],
+  "category_columns": [
+    "protocol_type",
+    "service",
+    "flag",
+    "attack_name"
+  ],
+  "rare_class_threshold_pct": 1.0,
+  "display_cutoff": "Pooled train+test 99.5th percentile for plots only",
+  "plot_transform": "natural log of 1+raw value",
+  "statistical_methods": [
+    "KS two-sample D",
+    "Jensen-Shannon divergence base 2"
+  ],
+  "model_fitted": false
+}

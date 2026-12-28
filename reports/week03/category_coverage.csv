@@ -1,0 +1,5 @@
+column,role,train_unique,test_unique,shared_unique,train_only_categories,test_only_categories,test_only_names,test_rows_with_unseen_category,test_unseen_rows_pct,js_divergence_bits
+protocol_type,input_feature,3,3,3,0,0,,0,0.0,0.001356552813574543
+service,input_feature,70,64,64,6,0,,0,0.0,0.06756726139125377
+flag,input_feature,11,11,11,0,0,,0,0.0,0.05681586817505993
+attack_name,target_label_only,23,38,21,2,17,apache2|httptunnel|mailbomb|mscan|named|processtable|ps|saint|sendmail|snmpgetattack|snmpguess|sqlattack|udpstorm|worm|xlock|xsnoop|xterm,3750,16.634137686302342,0.16221789614391277

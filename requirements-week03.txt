@@ -1,0 +1,9 @@
+
+# Week 03 — Exploratory Data Analysis and Visualization
+# Reuse dependencies from Weeks 01 and 02.
+
+-r requirements.txt
+-r requirements-week02.txt
+
+# Static visualizations and statistical distribution plots
+matplotlib>=3.9,<4

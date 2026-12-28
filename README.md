@@ -2,200 +2,287 @@
 
 **Brainy Beam Internship Project | Data Science & Machine Learning**
 
-[![Project status](https://img.shields.io/badge/Project-Week%2001%20%26%2002%20Completed-2ea44f)](https://github.com/jenilsoni25/Explainable-Retrieval-Augmented-Cybersecurity-Assistant)
+[![Status](https://img.shields.io/badge/Weeks%2001%E2%80%9303-Completed-2ea44f)](https://github.com/jenilsoni25/Explainable-Retrieval-Augmented-Cybersecurity-Assistant)
 [![Dataset](https://img.shields.io/badge/Dataset-NSL--KDD-blue)](https://www.unb.ca/cic/datasets/nsl.html)
 [![Python](https://img.shields.io/badge/Language-Python-3776AB)](https://www.python.org/)
+[![Tests](https://img.shields.io/badge/Unit%20tests-19%20passed-brightgreen)](#automated-tests)
 
-## Overview
+## Project overview
 
-This repository contains the **completed Week 01 and Week 02 data preparation tasks** for the *Explainable Retrieval-Augmented Cybersecurity Assistant for Network Threat Detection* project.
+This repository contains the **completed Week 01, Week 02, and Week 03 internship tasks** for a planned explainable cybersecurity assistant. The work so far prepares and investigates the **NSL-KDD** network intrusion detection benchmark.
 
-The implementation acquires and validates the **NSL-KDD** intrusion-detection benchmark, documents its attack labels, retains the supplied train/test partitions, and creates consistently encoded, scaled, leakage-audited feature matrices. It includes reproducible Python scripts, source and quality documentation, verification tests, and generated reports.
+- **Week 01 — Dataset verification:** Acquire the benchmark, document attack labels, validate data quality, and preserve the supplied train/test partitions.
+- **Week 02 — Preprocessing:** Encode categorical traffic features, scale numeric features using training-only statistics, and exclude labels/metadata from model inputs.
+- **Week 03 — Exploratory data analysis (EDA):** Visualize attack-family imbalance, connection duration, traffic volume, categorical coverage, and train/test distribution shifts.
 
-**Scope of this README:** Implemented work through **Week 02 only**. No model accuracy, intrusion-detection predictions, explanations, or RAG outputs are claimed.
+**Current scope:** Data acquisition, preprocessing, EDA, visualization, and verification. **No intrusion-detection model has been trained or evaluated; no explainability or RAG system is claimed as implemented.**
 
-## Completed task summary
-
-| Week | Assigned task | Completion |
-|---|---|---|
-| **01** | Acquire NSL-KDD; document attack labels and the split protocol; validate partitions, schema, and feature availability | **Completed** |
-| **02** | Encode protocol/service/flag; handle unknown categories; scale numerical values using training statistics; audit leakage-prone fields | **Completed** |
-
-### Verified dataset and preprocessing results
+### At a glance
 
 | Metric | Training | Testing |
 |---|---:|---:|
-| Source file | `KDDTrain+.txt` | `KDDTest+.txt` |
-| Records | **125,973** | **22,544** |
-| Original source columns | 43 | 43 |
+| NSL-KDD source | `KDDTrain+.txt` | `KDDTest+.txt` |
+| Network connections | **125,973** | **22,544** |
+| Original dataset columns | 43 | 43 |
 | Week 01 verified columns | 45 | 45 |
-| Original network attributes | 41 | 41 |
-| Week 02 encoded model-input columns | **122** | **122** |
-| Supplied split and row order | Preserved | Preserved |
+| Original traffic features | 41 | 41 |
+| Week 02 encoded model inputs | **122** | **122** |
+| Original partition and record order | Preserved | Preserved |
 
-The Week 02 pipeline completed successfully on both Week 01 outputs, and **all six automated unit tests passed**.
+**Verified outputs:** 7 Week 03 PNG charts, 5 Week 03 CSV tables, 1 EDA Markdown report, 1 metadata JSON, and **19 passing automated tests** (6 from Week 02 and 13 from Week 03).
 
----
+## Quick start
 
-## Dataset: NSL-KDD
+Run commands from the **repository root**. If you already have the project folder, you do not need to clone it again.
 
-NSL-KDD is a benchmark of network connection records with normal and attack traffic. Each source record contains:
+**1. Clone the repository (first-time setup only)**
 
-- **41 network traffic features** (categorical and numeric).
-- **`attack_name`** — the original connection/attack label.
-- **`difficulty_level`** — benchmark metadata.
-
-Week 01 retains those 43 columns and adds two derived targets:
-
-- **`attack_family`** — one of `Normal`, `DoS`, `Probe`, `R2L`, or `U2R`.
-- **`binary_label`** — `Benign` for normal activity and `Attack` otherwise.
-
-### Data sources and provenance
-
-| Partition | Hosting location | Input delimiter | Expected MD5 |
-|---|---|---|---|
-| `KDDTrain+.txt` | [Zenodo-hosted mirror](https://zenodo.org/records/17424143) | Tab | `120b13c9092ab72d4902f2079143cc2c` |
-| `KDDTest+.txt` | [jmnwong GitHub mirror](https://github.com/jmnwong/NSL-KDD-Dataset) | Comma | `7c6d1b1af246690766394920d6b4c751` |
-
-Background information: [University of New Brunswick — NSL-KDD](https://www.unb.ca/cic/datasets/nsl.html).
-
-**Provenance note:** The two files were obtained from *different mirrors*. The recorded MD5 values are project-pinned consistency checks; the test-file MD5 was calculated locally and is not represented as a source-published checksum. Checksum agreement alone is not proof of source authenticity.
-
-### Documented attack-family mapping
-
-The dataset provides attack **names**, not the project-defined family labels. The mapping is maintained in [`docs/attack_mapping.csv`](docs/attack_mapping.csv) and validated by [`src/label_mapping.py`](src/label_mapping.py).
-
-| Family | Description | Training records | Testing records |
-|---|---|---:|---:|
-| Normal | Legitimate network activity | 67,343 | 9,711 |
-| DoS | Denial of Service | 45,927 | 7,460 |
-| Probe | Network probing and scanning | 11,656 | 2,421 |
-| R2L | Remote-to-Local | 995 | 2,885 |
-| U2R | User-to-Root | 52 | 67 |
-| **Total** | | **125,973** | **22,544** |
-
-The selected mapping has **40 unique names**, including `httptunnel` → `R2L` and `worm` → `DoS`. Published NSL-KDD studies sometimes use different attack-family conventions; comparisons must account for the mapping used.
-
-Week 01 identified **17 attack names appearing in testing but not in training**. These are unseen *attack names* and should not be confused with unseen categorical feature values.
-
----
-
-## Week 01 — Dataset acquisition and verification
-
-**Task:** Acquire NSL-KDD, document attack labels and split protocol, inspect feature availability, and validate the original partitions.
-
-### Implemented checks
-
-1. Obtain the documented source records and compare file checksums with pinned values.
-2. Parse the training file as tab-separated and the testing file as comma-separated.
-3. Verify the expected **43 source columns** and official row counts.
-4. Normalize original attack names and map them into the five documented families.
-5. Derive the binary `Benign`/`Attack` label and preserve source labels/metadata.
-6. Check missing cells, duplicate full rows, invalid or infinite numeric data, binary indicators, and out-of-range rate fields.
-7. Verify attack-family distributions and record all available network features.
-8. **Preserve the original KDDTrain+ and KDDTest+ partitions** without random recombination or re-splitting.
-
-The generated quality report records **zero issues for its reported missingness, duplicate, numeric, binary, and rate checks** on both partitions.
-
-### Week 01 deliverables
-
-| File | Contents |
-|---|---|
-| `data/processed/train_verified.csv` | Verified training data (45 columns) |
-| `data/processed/test_verified.csv` | Verified testing data (45 columns) |
-| `docs/attack_mapping.csv` | Attack-name taxonomy and binary label mapping |
-| `docs/feature_groups.md` | Network feature-group descriptions |
-| `reports/WEEK01_DATASET_VALIDATION_REPORT.md` | Week 01 validation report |
-| `reports/data_quality_summary.csv` | Data-quality check outcomes |
-| `reports/dataset_metadata.json` | Dataset sources, checksums, row counts, and protocols |
-| `reports/feature_inventory.csv` | Inventory of the 41 network attributes |
-| `reports/train_family_distribution.csv` and `reports/test_family_distribution.csv` | Family frequencies |
-| `reports/train_attack_name_distribution.csv` and `reports/test_attack_name_distribution.csv` | Original attack-name frequencies |
-| `reports/unseen_test_attacks.csv` | Test attack names not seen in training |
-| `reports/attack_family_mapping.csv` | Documented mapping used by the pipeline |
-
-Detailed findings: [Week 01 validation report](reports/WEEK01_DATASET_VALIDATION_REPORT.md).
-
----
-
-## Week 02 — Encoding, scaling, and leakage audit
-
-**Task:** Encode categorical protocol/service/flag values with unknown-category handling; scale numerical inputs using **training-only statistics**; exclude direct target and benchmark metadata fields from model inputs.
-
-### Feature transformation
-
-The **41 original traffic attributes** are processed as follows:
-
-| Group | Original inputs | Transformation | Output columns |
-|---|---:|---|---:|
-| `protocol_type` | 1 | One-hot encode 3 training categories | 3 |
-| `service` | 1 | One-hot encode 70 training categories | 70 |
-| `flag` | 1 | One-hot encode 11 training categories | 11 |
-| Nonbinary numeric attributes | 33 | Scale with training-fitted `StandardScaler(with_mean=False)` | 33 |
-| Binary indicators | 5 | Pass through unchanged | 5 |
-| **Total** | **41** | | **122** |
-
-The five binary passthrough fields are `land`, `logged_in`, `root_shell`, `is_host_login`, and `is_guest_login`.
-
-**Encoding:** `OneHotEncoder(handle_unknown="ignore")` learns category vocabularies from the training partition only. An unseen test category produces zeros for its corresponding one-hot group rather than causing a dimension mismatch. The transformed train/test matrices have identical ordered feature columns.
-
-**Actual category audit:** No unseen test category values occurred in these benchmark inputs:
-
-| Categorical field | Unique training values | Unique testing values | Rows with unseen test values |
-|---|---:|---:|---:|
-| `protocol_type` | 3 | 3 | 0 |
-| `service` | 70 | 64 | 0 |
-| `flag` | 11 | 11 | 0 |
-
-The unit tests separately exercise unknown-category handling.
-
-**Scaling:** The 33 selected numerical features are fitted using **training data only**. The stored training scale parameters are then used to transform the test partition. `with_mean=False` avoids mean centering and supports sparse output; it does *not* imply that scaled columns have zero mean. The final matrices are saved as SciPy CSR `.npz` files.
-
-### Leakage audit
-
-These four columns are **excluded from the model input matrices**:
-
-| Excluded field | Why it is excluded |
-|---|---|
-| `attack_name` | Original ground-truth attack label |
-| `attack_family` | Derived multiclass target |
-| `binary_label` | Derived binary target |
-| `difficulty_level` | Benchmark difficulty metadata, not a deployable network measurement |
-
-The target files `y_train.csv` and `y_test.csv` store **`attack_name`, `attack_family`, and `binary_label`** separately from input features. `difficulty_level` is excluded from the matrices and target files. The full decisions for **45 input columns** are recorded in [`reports/week02/leakage_audit.csv`](reports/week02/leakage_audit.csv).
-
-**Audit boundary:** Explicit label/metadata removal prevents those direct leakage paths. It does not establish that all remaining traffic features are free of correlation artifacts or are available at real-world detection time.
-
-### Week 02 outputs
-
-| File | Contents |
-|---|---|
-| `data/week02/X_train.npz` | Training feature matrix: **125,973 × 122** |
-| `data/week02/X_test.npz` | Testing feature matrix: **22,544 × 122** |
-| `data/week02/y_train.csv` | Training target columns |
-| `data/week02/y_test.csv` | Testing target columns |
-| `data/week02/feature_names.csv` | Names of the 122 transformed features |
-| `artifacts/week02/preprocessor.joblib` | Saved fitted `ColumnTransformer` |
-| `reports/week02/leakage_audit.csv` | Included/excluded column audit |
-| `reports/week02/unseen_categories.csv` | Train/test categorical vocabulary comparison |
-| `reports/week02/train_scaling_statistics.csv` | Training means, variances, and scale factors |
-| `reports/week02/preprocessing_metadata.json` | Shape, library, encoder, and scaling metadata |
-| `reports/week02/WEEK02_PREPROCESSING_REPORT.md` | Week 02 implementation and verification summary |
-
-Detailed findings: [Week 02 preprocessing report](reports/week02/WEEK02_PREPROCESSING_REPORT.md) and [Week 02 setup guide](docs/WEEK02_SETUP_GUIDE.md).
-
-### Automated verification
-
-The pipeline completed with:
-
-```text
-[PASS] WEEK 02 preprocessing
-Train (125973, 122), Test (22544, 122); feature count 122
-Excluded leakage/metadata fields: ['attack_name', 'difficulty_level', 'attack_family', 'binary_label']
-Outputs: data/week02/, reports/week02/, artifacts/week02/
+```bash
+git clone https://github.com/jenilsoni25/Explainable-Retrieval-Augmented-Cybersecurity-Assistant.git
+cd Explainable-Retrieval-Augmented-Cybersecurity-Assistant
 ```
 
-**All six unit tests passed**, verifying schema/label validity, rejection of missing or extra columns, contradictory label and attack-family mapping rejection, unknown-category handling and aligned columns, and no scaler refit on test data.
+**2. Create and activate a Python virtual environment**
+
+```bash
+python -m venv .venv
+source .venv/Scripts/activate  # Windows Git Bash
+```
+
+For Windows PowerShell, activate with `.venv\Scripts\Activate.ps1` instead.
+
+**3. Install dependencies**
+
+```bash
+python -m pip install -r requirements-week03.txt
+```
+
+This file also installs the Week 01 and Week 02 dependencies via their requirements files. Core packages include Pandas, NumPy, SciPy, scikit-learn, Matplotlib, Requests, and joblib.
+
+**4. Run the completed tasks in order**
+
+```bash
+python run_week01_corrected.py
+python run_week02.py
+python run_week03.py
+```
+
+- Week 01 creates the verified CSVs and dataset-validation reports.
+- Week 02 creates the encoded, aligned feature matrices and preprocessing reports.
+- Week 03 creates the charts in `figures/week03/` and analysis outputs in `reports/week03/`.
+
+**5. Run all automated tests**
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The last verified run reported **`Ran 19 tests`** and **`OK`**.
+
+> **Important:** Week 03 works with the **original, unscaled Week 01 verified traffic values**, not the scaled Week 02 matrices. All analysis is descriptive; it does not fit a model or refit preprocessing.
+
+---
+
+## Dataset and labels
+
+[NSL-KDD](https://www.unb.ca/cic/datasets/nsl.html) contains network-connection records labeled as normal or attack traffic. Each source row has **41 network features**, the original `attack_name`, and `difficulty_level` metadata (**43 columns**). Week 01 adds `attack_family` and `binary_label` for a total of **45 verified columns**.
+
+| Field | Meaning |
+|---|---|
+| `attack_name` | Original normal/attack name supplied by NSL-KDD |
+| `attack_family` | Derived label: Normal, DoS, Probe, R2L, or U2R |
+| `binary_label` | Derived `Benign` or `Attack` label |
+| `difficulty_level` | NSL-KDD benchmark metadata, not a model-input traffic measurement |
+
+The attack-name taxonomy is recorded in [`docs/attack_mapping.csv`](docs/attack_mapping.csv) and implemented in [`src/label_mapping.py`](src/label_mapping.py). It covers **40 distinct names**, including `httptunnel` → `R2L` and `worm` → `DoS`. Published studies may use different mappings, so comparisons must take the taxonomy into account.
+
+### Data provenance
+
+| Input | Source mirror | Delimiter | Project-pinned MD5 |
+|---|---|---|---|
+| `KDDTrain+.txt` | [Zenodo mirror](https://zenodo.org/records/17424143) | Tab | `120b13c9092ab72d4902f2079143cc2c` |
+| `KDDTest+.txt` | [jmnwong/NSL-KDD-Dataset](https://github.com/jmnwong/NSL-KDD-Dataset) | Comma | `7c6d1b1af246690766394920d6b4c751` |
+
+The partitions came from **different mirrors**. These MD5 values are consistency checks used by this project; the test MD5 was calculated locally, not represented as a source-published checksum. Matching a checksum alone does not prove data authenticity.
+
+---
+
+## Week 01 — Dataset acquisition and validation
+
+**Goal:** Verify NSL-KDD before using it in later analysis.
+
+### Work completed
+
+1. Acquire the documented training and testing files and check their hashes.
+2. Parse the train file as tab-delimited and the test file as comma-delimited.
+3. Verify **125,973 train rows**, **22,544 test rows**, and **43 original columns**.
+4. Normalize attack names and map them into five families and binary labels.
+5. Check missing values, duplicate rows, invalid/infinite numeric values, binary fields, and rate ranges.
+6. Inventory all 41 features and retain the provided partitions without random re-splitting.
+7. Identify attack names appearing only in the test partition.
+
+The generated data-quality summary reports **zero issues** across its recorded missingness, duplicate, invalid-numeric, binary, and rate checks.
+
+### Key outputs
+
+| File | Description |
+|---|---|
+| `data/processed/train_verified.csv` | Verified train data (125,973 × 45) |
+| `data/processed/test_verified.csv` | Verified test data (22,544 × 45) |
+| `docs/attack_mapping.csv` | Attack-name to family/binary-label mapping |
+| `docs/feature_groups.md` | Descriptions of network feature groups |
+| `reports/data_quality_summary.csv` | Validation results |
+| `reports/feature_inventory.csv` | Inventory of original features |
+| `reports/dataset_metadata.json` | Sources, checksums, row counts, and parsing details |
+| `reports/train_family_distribution.csv`, `reports/test_family_distribution.csv` | Split-specific class counts |
+| `reports/unseen_test_attacks.csv` | Test-only attack names |
+
+See the [full Week 01 validation report](reports/WEEK01_DATASET_VALIDATION_REPORT.md) for detailed evidence.
+
+---
+
+## Week 02 — Preprocessing and leakage audit
+
+**Goal:** Prepare aligned machine-learning input features without learning preprocessing statistics from the test set.
+
+### Feature processing
+
+| Feature group | Original attributes | Processing | Final columns |
+|---|---:|---|---:|
+| `protocol_type` | 1 | One-hot encoding (3 train categories) | 3 |
+| `service` | 1 | One-hot encoding (70 train categories) | 70 |
+| `flag` | 1 | One-hot encoding (11 train categories) | 11 |
+| Nonbinary numeric features | 33 | `StandardScaler(with_mean=False)` fitted on train only | 33 |
+| Binary indicators | 5 | Unchanged passthrough | 5 |
+| **Total** | **41** | | **122** |
+
+The binary indicators are `land`, `logged_in`, `root_shell`, `is_host_login`, and `is_guest_login`.
+
+- **Categorical encoding:** `OneHotEncoder(handle_unknown="ignore")` learns its vocabulary from **training only** and safely handles unseen categories. Neither supplied test partition contains an unseen predictor category.
+- **Numeric scaling:** The scaler uses **training statistics only** and applies the fitted transformation to testing data. `with_mean=False` preserves sparse-friendly output; it does not mean the scaled columns have zero mean.
+- **Feature alignment:** Train and test have the same **122 columns in the same order**, saved as sparse CSR matrices.
+
+### Leakage-prone fields excluded from model inputs
+
+| Field | Reason |
+|---|---|
+| `attack_name` | Original ground-truth label |
+| `attack_family` | Derived multiclass target |
+| `binary_label` | Derived binary target |
+| `difficulty_level` | Benchmark metadata, not a deployable network traffic measurement |
+
+Labels are stored separately in `y_train.csv` and `y_test.csv`. This removes these direct leakage paths but does **not** prove that every remaining feature is deployment-safe.
+
+### Key outputs
+
+| File | Description |
+|---|---|
+| `data/week02/X_train.npz` | Train inputs: **125,973 × 122** |
+| `data/week02/X_test.npz` | Test inputs: **22,544 × 122** |
+| `data/week02/y_train.csv`, `y_test.csv` | Ground-truth labels |
+| `data/week02/feature_names.csv` | Ordered encoded feature names |
+| `artifacts/week02/preprocessor.joblib` | Fitted preprocessing transformer |
+| `reports/week02/leakage_audit.csv` | Included/excluded fields and reasoning |
+| `reports/week02/unseen_categories.csv` | Test-vocabulary coverage audit |
+| `reports/week02/train_scaling_statistics.csv` | Training-derived scaler statistics |
+| `reports/week02/preprocessing_metadata.json` | Pipeline configuration and shapes |
+
+**Verification:** All **6 Week 02 unit tests** passed, including schema checks, incorrect label/family detection, unknown-category handling, aligned columns, and no scaler refitting on test data.
+
+See [Week 02 preprocessing report](reports/week02/WEEK02_PREPROCESSING_REPORT.md) and [setup guide](docs/WEEK02_SETUP_GUIDE.md).
+
+---
+
+## Week 03 — EDA, class imbalance and distribution shifts
+
+**Goal:** Explore the supplied train/test partitions *before model fitting* through charts, summary statistics, and coverage/shift comparisons.
+
+### 1. Attack-family imbalance
+
+| Family | Train records | Train share | Test records | Test share | Test − train |
+|---|---:|---:|---:|---:|---:|
+| Normal | 67,343 | 53.458% | 9,711 | 43.076% | −10.383 pp |
+| DoS | 45,927 | 36.458% | 7,460 | 33.091% | −3.367 pp |
+| Probe | 11,656 | 9.253% | 2,421 | 10.739% | +1.486 pp |
+| R2L | 995 | 0.790% | 2,885 | 12.797% | **+12.007 pp** |
+| U2R | 52 | 0.041% | 67 | 0.297% | +0.256 pp |
+
+**Findings:**
+
+- With a descriptive *rare-class threshold of less than 1%*, **R2L is rare in training**; **U2R is rare in both partitions**.
+- R2L rises from **0.79% of training** to **12.80% of testing**. This is a substantial class-proportion shift.
+- Future evaluation should report performance by attack family; overall accuracy alone could conceal failures on small classes. **No model is evaluated here.**
+
+![Train and test attack-family counts](figures/week03/01_attack_family_counts.png)
+
+![Attack-family percentages](figures/week03/02_attack_family_percentages.png)
+
+### 2. Connection duration and traffic volume
+
+The analysis compares the original, **unscaled** values of `duration` (seconds), `src_bytes`, `dst_bytes`, and derived `total_bytes = src_bytes + dst_bytes` (bytes per connection).
+
+| Feature | Train median | Test median | Train p99 | Test p99 | KS statistic (D) |
+|---|---:|---:|---:|---:|---:|
+| `duration` | 0 | 0 | 9,590.56 | 7,589.57 | 0.0769 |
+| `src_bytes` | 44 | 54 | 54,540 | 283,618 | 0.0817 |
+| `dst_bytes` | 0 | 46 | 25,519 | 26,032.04 | 0.1241 |
+| `total_bytes` | 118 | 181 | 62,854 | 283,618 | 0.1288 |
+
+The distributions are **zero-heavy and right-skewed**. Plots use `ln(1 + original value)` and a **shared pooled 99.5th-percentile display cutoff** to keep them readable; the plots annotate excluded percentages. **All records** remain in CSV statistics and Kolmogorov–Smirnov (KS) comparisons. KS D measures distribution difference, **not model performance**.
+
+![Train and test connection duration distributions](figures/week03/03_connection_duration.png)
+
+![Source, destination and total traffic volume distributions](figures/week03/04_traffic_volume_distributions.png)
+
+### 3. Train/test categorical coverage
+
+| Column | Role | Train unique | Test unique | Train-only | Test-only |
+|---|---|---:|---:|---:|---:|
+| `protocol_type` | Predictor | 3 | 3 | 0 | 0 |
+| `service` | Predictor | 70 | 64 | **6** | 0 |
+| `flag` | Predictor | 11 | 11 | 0 | 0 |
+| `attack_name` | **Target label** | 23 | 38 | 2 | **17** |
+
+- The three **predictor** fields have **no test-only categories**, although their value frequencies differ.
+- There are **17 test-only attack names** in the **target label**, affecting **3,750 test rows (16.63%)**. These must not be described as unseen input feature categories.
+- `service` has **six training-only values**, so the set of services differs across partitions.
+
+![Categorical coverage across splits](figures/week03/05_category_coverage.png)
+
+### 4. Categorical distribution shift
+
+| Field | Jensen–Shannon divergence (bits) |
+|---|---:|
+| `protocol_type` | 0.0014 |
+| `service` | 0.0676 |
+| `flag` | 0.0568 |
+| `attack_name` (**target**, not predictor) | 0.1622 |
+
+Jensen–Shannon divergence summarizes differences in category **frequencies**; **0 indicates matching distributions**. The highest value listed is for the *target label*, which should not be interpreted as an input-feature shift.
+
+Additional visualizations: [Categorical JS divergence](figures/week03/06_category_shift_js_divergence.png) · [Top service categories](figures/week03/07_top_service_categories.png).
+
+### Week 03 deliverables
+
+| Location | Contents |
+|---|---|
+| `figures/week03/` | Seven PNG figures |
+| `reports/week03/attack_family_comparison.csv` | Family counts, shares and rare-class flags |
+| `reports/week03/numeric_summary.csv` | Numeric distribution summaries |
+| `reports/week03/numeric_shift.csv` | KS statistics and quantile comparisons |
+| `reports/week03/category_coverage.csv` | Shared, train-only, and test-only categories |
+| `reports/week03/category_distribution_comparison.csv` | Category-frequency comparisons |
+| `reports/week03/week03_metadata.json` | EDA run metadata |
+| `reports/week03/WEEK03_EDA_REPORT.md` | Full findings, caveats and interpretation |
+
+**Reproduce:**
+
+```bash
+python run_week03.py
+python -m unittest discover -s tests -p "test_week03.py" -v
+```
+
+**Verified:** `run_week03.py` completed successfully; all **13 Week 03 automated tests** passed. Read the [full EDA report](reports/week03/WEEK03_EDA_REPORT.md) for numerical evidence and limitations.
 
 ---
 
@@ -204,152 +291,76 @@ Outputs: data/week02/, reports/week02/, artifacts/week02/
 ```text
 Explainable-Retrieval-Augmented-Cybersecurity-Assistant/
 ├── artifacts/
-│   └── week02/
-│       └── preprocessor.joblib
+│   └── week02/preprocessor.joblib
 ├── data/
-│   ├── raw/
-│   │   ├── KDDTrain+.txt
-│   │   └── KDDTest+.txt
-│   ├── processed/
-│   │   ├── train_verified.csv
-│   │   └── test_verified.csv
-│   └── week02/
-│       ├── X_train.npz
-│       ├── X_test.npz
-│       ├── y_train.csv
-│       ├── y_test.csv
-│       └── feature_names.csv
+│   ├── raw/                   # Original benchmark files
+│   ├── processed/             # Week 01 verified train/test CSVs
+│   └── week02/                # Encoded matrices, targets and feature names
 ├── docs/
 │   ├── attack_mapping.csv
 │   ├── feature_groups.md
 │   └── WEEK02_SETUP_GUIDE.md
+├── figures/
+│   └── week03/                # Seven generated PNG charts
 ├── reports/
 │   ├── WEEK01_DATASET_VALIDATION_REPORT.md
-│   ├── attack_family_mapping.csv
-│   ├── data_quality_summary.csv
-│   ├── dataset_metadata.json
-│   ├── feature_inventory.csv
-│   ├── train_family_distribution.csv
-│   ├── test_family_distribution.csv
-│   ├── train_attack_name_distribution.csv
-│   ├── test_attack_name_distribution.csv
-│   ├── unseen_test_attacks.csv
-│   └── week02/
-│       ├── WEEK02_PREPROCESSING_REPORT.md
-│       ├── leakage_audit.csv
-│       ├── unseen_categories.csv
-│       ├── train_scaling_statistics.csv
-│       └── preprocessing_metadata.json
+│   ├── ...                    # Other Week 01 reports and CSVs
+│   ├── week02/                # Preprocessing and leakage-audit reports
+│   └── week03/                # Five CSVs, Markdown report, metadata JSON
 ├── src/
 │   ├── label_mapping.py
-│   └── week02_preprocessing.py
+│   ├── week02_preprocessing.py
+│   └── week03_analysis.py
 ├── tests/
-│   └── test_week02.py
+│   ├── test_week02.py
+│   └── test_week03.py
 ├── run_week01_corrected.py
 ├── run_week02.py
+├── run_week03.py
 ├── requirements.txt
 ├── requirements-week02.txt
-├── .gitignore
+├── requirements-week03.txt
 └── README.md
 ```
 
-Some datasets and reports are generated by the corresponding scripts; the environment, cache files, diagnostics, and local backups are not part of the core project structure.
+Some directories contain generated outputs. Virtual environments, caches, temporary files, and local diagnostics are not shown.
 
-## Installation and execution
-
-Run the commands below from the **repository root**.
-
-### 1. Get the code
+## Automated tests
 
 ```bash
-git clone https://github.com/jenilsoni25/Explainable-Retrieval-Augmented-Cybersecurity-Assistant.git
-cd Explainable-Retrieval-Augmented-Cybersecurity-Assistant
-```
-
-If the repository already exists locally, open that folder instead of cloning again.
-
-### 2. Create a virtual environment
-
-```bash
-python -m venv .venv
-```
-
-Activate it in **Windows Git Bash**:
-
-```bash
-source .venv/Scripts/activate
-```
-
-Or in **Windows PowerShell**:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-### 3. Install dependencies
-
-```bash
-python -m pip install -r requirements.txt
-python -m pip install -r requirements-week02.txt
-```
-
-Required libraries include **pandas**, **requests**, **NumPy**, **SciPy**, **scikit-learn**, and **joblib**.
-
-### 4. Run Week 01
-
-```bash
-python run_week01_corrected.py
-```
-
-This verifies the input benchmark files (downloading them when needed), validates the data, and writes the verified CSVs and Week 01 reports.
-
-### 5. Run Week 02
-
-```bash
-python run_week02.py
-```
-
-This reads `data/processed/train_verified.csv` and `data/processed/test_verified.csv`, generates the aligned sparse feature matrices, saves the fitted transformer, and writes Week 02 audit reports.
-
-### 6. Run Week 02 unit tests
-
-```bash
+# Week 02 only (6 tests)
 python -m unittest discover -s tests -p "test_week02.py" -v
+
+# Week 03 only (13 tests)
+python -m unittest discover -s tests -p "test_week03.py" -v
+
+# All existing tests (19 tests)
+python -m unittest discover -s tests -v
 ```
 
-A successful run ends with `Ran 6 tests` and `OK`.
-
-### 7. Inspect generated feature matrices
-
-```python
-from scipy.sparse import load_npz
-
-X_train = load_npz("data/week02/X_train.npz")
-X_test = load_npz("data/week02/X_test.npz")
-print("Train:", X_train.shape)
-print("Test:", X_test.shape)
-```
-
-Expected dimensions:
+Last observed combined run:
 
 ```text
-Train: (125973, 122)
-Test: (22544, 122)
+----------------------------------------------------------------------
+Ran 19 tests in 2.082s
+
+OK
 ```
 
-**Security note:** Load the saved `preprocessor.joblib` only if you trust the source of the file; loading untrusted serialized Python objects is unsafe.
+The test suite verifies preprocessing schema and split alignment, target-family consistency, train-only fitting, EDA calculations, category/shift calculations, and generated plots/reports.
 
-## Implementation notes and limitations
+## Important limitations
 
-- Official training and testing partitions are retained; no random recombination is used.
-- The encoder and scaler are fitted on **training inputs only**.
-- Attack labels and benchmark difficulty metadata are not present in either feature matrix.
-- NSL-KDD is a benchmark with substantial class imbalance and does not fully represent current production traffic.
-- Training/test feature alignment and six automated tests have been verified. This repository does **not** report model-training or prediction-performance results.
+- **NSL-KDD is a historical benchmark**, not a representative sample of modern live traffic. These data patterns should not be generalized to production networks without validation.
+- **Train and test are kept separate.** The test partition is used for the assigned descriptive comparison, not for fitting feature transformations or selecting model parameters.
+- **Rare classes and differing distributions matter.** Later evaluations should include class-wise metrics and uncertainty, especially for U2R and R2L.
+- **Exploratory shift measurements are descriptive.** They do not prove that there is data leakage or establish how well a future model will perform.
+- **Implementation ends at Week 03.** No model-training metrics, live threat detection, explainable predictions, interactive dashboard, or RAG assistant are reported as completed.
+- **Security:** Only load `artifacts/week02/preprocessor.joblib` from a trusted source. Deserializing untrusted joblib files can execute code.
 
 ## Author
 
-**Jenil Soni**
-M.Sc. Data Science
-Brainy Beam Internship Project
-GitHub: [jenilsoni25](https://github.com/jenilsoni25)
+- **Jenil Soni**
+- M.Sc. Data Science
+- Brainy Beam Internship Project
+- GitHub: [jenilsoni25](https://github.com/jenilsoni25)
